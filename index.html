@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FHIR-Aligned Smart Discharge Companion</title>
+    <!-- Modern Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Vanilla CSS link -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Sleek Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-box">
+                    <i data-lucide="heart-pulse" class="brand-icon"></i>
+                </div>
+                <div>
+                    <h1>AegisDischarge</h1>
+                    <p class="tagline">FHIR-Aligned Clinical & Patient Discharge System</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <nav class="portal-toggle-nav">
+                    <button class="nav-btn active" id="btn-doctor-view">
+                        <i data-lucide="stethoscope"></i>
+                        <span>Clinical Portal</span>
+                    </button>
+                    <button class="nav-btn" id="btn-patient-view">
+                        <i data-lucide="user"></i>
+                        <span>Patient Portal</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="app-main">
+            
+            <!-- SECTION 1: CLINICAL PORTAL -->
+            <section id="doctor-portal" class="portal-section active">
+                <div class="portal-grid">
+                    <!-- Left Panel: Input Form -->
+                    <div class="card form-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i data-lucide="clipboard-list" class="header-icon text-primary"></i>
+                                <div>
+                                    <h2>Discharge Planning Form</h2>
+                                    <p>Standardized clinical details & medication regimen</p>
+                                </div>
+                            </div>
+                            <div class="presets-selector">
+                                <label for="preset-select"><i data-lucide="sparkles"></i> Load Preset:</label>
+                                <select id="preset-select">
+                                    <option value="none">-- Select Patient Case --</option>
+                                    <option value="acs">John Doe (Acute Coronary Syndrome)</option>
+                                    <option value="dka">Sarah Jenkins (Diabetic Ketoacidosis)</option>
+                                    <option value="pneumonia">Aarav Mehta (Bacterial Pneumonia)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <form id="discharge-form" class="discharge-form">
+                            <!-- Section: Patient Demographics -->
+                            <fieldset class="form-section">
+                                <legend><i data-lucide="user-check"></i> Patient Demographics</legend>
+                                <div class="form-row col-3">
+                                    <div class="form-group">
+                                        <label for="pat-name">Full Name *</label>
+                                        <input type="text" id="pat-name" required placeholder="e.g. John Doe">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pat-dob">Date of Birth *</label>
+                                        <input type="date" id="pat-dob" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pat-gender">Gender *</label>
+                                        <select id="pat-gender" required>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row col-2">
+                                    <div class="form-group">
+                                        <label for="pat-id">Medical Record Number (MRN) *</label>
+                                        <input type="text" id="pat-id" required placeholder="e.g. MRN-892301">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pat-phone">Phone Number</label>
+                                        <input type="tel" id="pat-phone" placeholder="e.g. +91 98765 43210">
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- Section: Encounter details -->
+                            <fieldset class="form-section">
+                                <legend><i data-lucide="activity"></i> Clinical Context</legend>
+                                <div class="form-row col-2">
+                                    <div class="form-group">
+                                        <label for="enc-admission">Admission Date</label>
+                                        <input type="date" id="enc-admission">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="enc-discharge">Discharge Date *</label>
+                                        <input type="date" id="enc-discharge" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="enc-diagnosis">Discharge Diagnosis (ICD-10 Aligned) *</label>
+                                    <input type="text" id="enc-diagnosis" required placeholder="e.g. I21.4 - Non-ST elevation myocardial infarction">
+                                </div>
+                                <div class="form-group">
+                                    <label for="enc-summary">Brief Hospital Course Summary</label>
+                                    <textarea id="enc-summary" rows="3" placeholder="Summarize interventions, lab results, and patient stability..."></textarea>
+                                </div>
+                            </fieldset>
+
+                            <!-- Section: Medications List -->
+                            <fieldset class="form-section">
+                                <div class="section-header-flex">
+                                    <legend><i data-lucide="pill"></i> Discharge Medication Regimen</legend>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-add-med">
+                                        <i data-lucide="plus"></i> Add Med
+                                    </button>
+                                </div>
+                                
+                                <div class="medications-table-container">
+                                    <table class="meds-input-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Medication & Strength *</th>
+                                                <th>Sig (Frequency) *</th>
+                                                <th>Route</th>
+                                                <th>Duration</th>
+                                                <th>Instructions *</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="meds-list-body">
+                                            <!-- Dynamically added meds rows go here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </fieldset>
+
+                            <!-- Section: Follow-up & Advisory -->
+                            <fieldset class="form-section">
+                                <legend><i data-lucide="calendar"></i> Follow-Up & Clinical Advisory</legend>
+                                <div class="form-row col-3">
+                                    <div class="form-group">
+                                        <label for="followup-provider">Provider/Specialty</label>
+                                        <input type="text" id="followup-provider" placeholder="e.g. Dr. Roberts, Cardiology">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="followup-date">Date/Timeline</label>
+                                        <input type="date" id="followup-date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="followup-phone">Clinic Phone</label>
+                                        <input type="tel" id="followup-phone" placeholder="e.g. +1 555-0199">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="advisory-warnings">Critical Warnings / Red Flag Symptoms *</label>
+                                    <textarea id="advisory-warnings" rows="2" placeholder="e.g. Seek immediate care for chest pain, shortness of breath, or sudden dizziness..."></textarea>
+                                </div>
+                            </fieldset>
+
+                            <!-- Section: Physician Sign-off -->
+                            <fieldset class="form-section">
+                                <legend><i data-lucide="signature"></i> Clinician Sign-off</legend>
+                                <div class="form-row col-2">
+                                    <div class="form-group">
+                                        <label for="doc-name">Attending Physician Name *</label>
+                                        <input type="text" id="doc-name" required placeholder="e.g. Dr. Jane Smith, MD">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="doc-npi">NPI Number *</label>
+                                        <input type="text" id="doc-npi" required placeholder="e.g. 1982730192">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Interactive Signature</label>
+                                    <div class="signature-pad-container">
+                                        <canvas id="signature-canvas" width="400" height="100"></canvas>
+                                        <button type="button" class="clear-sig-btn" id="btn-clear-sig"><i data-lucide="rotate-ccw"></i> Clear</button>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-lg" id="btn-submit-form">
+                                    <i data-lucide="check-check"></i> Finalize & Generate FHIR Bundle
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right Panel: Live FHIR JSON & Compliance Checker -->
+                    <div class="fhir-preview-column">
+                        <!-- FHIR Bundle Preview -->
+                        <div class="card fhir-card">
+                            <div class="card-header border-bottom">
+                                <div class="card-title">
+                                    <i data-lucide="file-json" class="header-icon text-secondary"></i>
+                                    <div>
+                                        <h2>FHIR JSON Bundle Output</h2>
+                                        <p>Real-time HL7 FHIR Release 4 compliance</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline btn-sm" id="btn-copy-fhir">
+                                    <i data-lucide="copy"></i> Copy JSON
+                                </button>
+                            </div>
+                            <div class="json-editor-container">
+                                <pre id="fhir-json-output" class="json-code">{}</pre>
+                            </div>
+                        </div>
+
+                        <!-- FHIR Validation & Healthtech Metrics -->
+                        <div class="card validator-card">
+                            <div class="card-header border-bottom">
+                                <div class="card-title">
+                                    <i data-lucide="shield-check" class="header-icon text-success"></i>
+                                    <div>
+                                        <h2>FHIR Compliance Check</h2>
+                                        <p>Automated validation checklist & status</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body validation-body">
+                                <div class="compliance-status">
+                                    <div class="status-indicator pass" id="compliance-badge">
+                                        <span class="status-dot"></span>
+                                        <span class="status-text" id="compliance-text">VALID (FHIR R4 Aligned)</span>
+                                    </div>
+                                    <div class="validation-progress">
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar-fill" id="val-progress" style="width: 100%;"></div>
+                                        </div>
+                                        <span id="val-progress-text">6/6 Tests Passed</span>
+                                    </div>
+                                </div>
+                                
+                                <ul class="validation-checklist" id="val-checklist">
+                                    <li><i data-lucide="check-circle" class="check-icon pass"></i> <code>Bundle.type</code> set to "document"</li>
+                                    <li><i data-lucide="check-circle" class="check-icon pass"></i> <code>Composition</code> resource created for layout</li>
+                                    <li><i data-lucide="check-circle" class="check-icon pass"></i> <code>Patient</code> identifier & demographics structured</li>
+                                    <li><i data-lucide="check-circle" class="check-icon pass"></i> <code>Encounter</code> diagnostic coding valid</li>
+                                    <li><i data-lucide="check-circle" class="check-icon pass"></i> <code>MedicationRequest</code> items mapped to RxNorm codes</li>
+                                    <li><i data-lucide="check-circle" class="check-icon pass"></i> Signature validation verified</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: PATIENT COMPANION PORTAL -->
+            <section id="patient-portal" class="portal-section">
+                <div class="patient-grid">
+                    
+                    <!-- Sidebar: Summary & Navigation -->
+                    <div class="patient-sidebar">
+                        
+                        <!-- Profile Card -->
+                        <div class="card profile-card">
+                            <div class="profile-header-gradient"></div>
+                            <div class="profile-avatar-box">
+                                <div class="avatar-circle">
+                                    <i data-lucide="user" class="avatar-icon"></i>
+                                </div>
+                            </div>
+                            <div class="profile-details">
+                                <h3 id="pat-view-name">John Doe</h3>
+                                <p class="pat-view-meta">MRN: <span id="pat-view-mrn">MRN-892301</span> | DOB: <span id="pat-view-dob">1978-04-12</span></p>
+                                <div class="admitting-diagnosis-badge">
+                                    <i data-lucide="heart"></i>
+                                    <span id="pat-view-diagnosis">NSTEMI (Myocardial Infarction)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Language & Audio Control Card -->
+                        <div class="card controls-card">
+                            <h3><i data-lucide="languages"></i> Translate & Listen</h3>
+                            <div class="form-group mb-4">
+                                <label for="lang-select">Choose Language:</label>
+                                <div class="select-wrapper">
+                                    <select id="lang-select">
+                                        <option value="en">English (Original)</option>
+                                        <option value="te">తెలుగు (Telugu)</option>
+                                        <option value="hi">हिन्दी (Hindi)</option>
+                                        <option value="es">Español (Spanish)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="audio-controls">
+                                <button class="btn btn-secondary btn-full" id="btn-speak-all">
+                                    <i data-lucide="volume-2"></i> Read Instructions Aloud
+                                </button>
+                                <button class="btn btn-outline btn-full hidden" id="btn-stop-speak">
+                                    <i data-lucide="volume-x"></i> Stop Reading
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Export Options Card -->
+                        <div class="card export-card">
+                            <h3><i data-lucide="file-down"></i> Discharge Documents</h3>
+                            <button class="btn btn-primary btn-full mb-3" id="btn-print-summary">
+                                <i data-lucide="printer"></i> Print Care Instructions
+                            </button>
+                            <button class="btn btn-outline btn-full" id="btn-add-calendar-all">
+                                <i data-lucide="calendar-plus"></i> Sync All Appointments
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- Center Area: Tabs & Timeline -->
+                    <div class="patient-main-content">
+                        
+                        <!-- Alarm Banner for Red Flags -->
+                        <div class="alarm-banner alert-pulse" id="alert-banner">
+                            <i data-lucide="alert-octagon" class="alarm-icon animate-bounce"></i>
+                            <div class="alarm-content">
+                                <h4 id="advisory-header-text">Emergency Warning / Warning Signs</h4>
+                                <p id="pat-view-warnings">Contact 911 or visit the nearest ER immediately if you experience chest pain, sudden shortness of breath, dizziness, or sweating.</p>
+                            </div>
+                        </div>
+
+                        <!-- Tab Content Areas -->
+                        <div class="card timeline-card">
+                            <div class="tab-header">
+                                <button class="tab-link active" data-tab="tab-meds">
+                                    <i data-lucide="pill"></i> Medication Schedule
+                                </button>
+                                <button class="tab-link" data-tab="tab-appointments">
+                                    <i data-lucide="calendar-days"></i> Appointments & Follow-up
+                                </button>
+                                <button class="tab-link" data-tab="tab-notes">
+                                    <i data-lucide="scroll"></i> Recovery Instructions
+                                </button>
+                            </div>
+
+                            <div class="tab-content active" id="tab-meds">
+                                <div class="timeline-header">
+                                    <h2>Your Daily Pill Organizer</h2>
+                                    <p>Mark medications off as you take them today</p>
+                                </div>
+
+                                <div class="meds-schedule-grid">
+                                    <!-- Morning Section -->
+                                    <div class="time-block">
+                                        <div class="time-header morning">
+                                            <i data-lucide="sunrise"></i>
+                                            <div>
+                                                <h3>Morning</h3>
+                                                <p>Breakfast time (7:00 AM - 9:00 AM)</p>
+                                            </div>
+                                        </div>
+                                        <div class="pill-list" id="pill-list-morning">
+                                            <!-- Pills go here -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Afternoon Section -->
+                                    <div class="time-block">
+                                        <div class="time-header afternoon">
+                                            <i data-lucide="sun"></i>
+                                            <div>
+                                                <h3>Afternoon</h3>
+                                                <p>Lunch time (12:00 PM - 2:00 PM)</p>
+                                            </div>
+                                        </div>
+                                        <div class="pill-list" id="pill-list-afternoon">
+                                            <!-- Pills go here -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Evening Section -->
+                                    <div class="time-block">
+                                        <div class="time-header evening">
+                                            <i data-lucide="sunset"></i>
+                                            <div>
+                                                <h3>Evening</h3>
+                                                <p>Dinner time (6:00 PM - 8:00 PM)</p>
+                                            </div>
+                                        </div>
+                                        <div class="pill-list" id="pill-list-evening">
+                                            <!-- Pills go here -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Night Section -->
+                                    <div class="time-block">
+                                        <div class="time-header night">
+                                            <i data-lucide="moon"></i>
+                                            <div>
+                                                <h3>Bedtime</h3>
+                                                <p>Before sleeping (9:00 PM - 10:00 PM)</p>
+                                            </div>
+                                        </div>
+                                        <div class="pill-list" id="pill-list-night">
+                                            <!-- Pills go here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-content" id="tab-appointments">
+                                <div class="timeline-header">
+                                    <h2>Follow-up Calendar</h2>
+                                    <p>Scheduled appointments for your recovery track</p>
+                                </div>
+                                <div class="appointments-list" id="appointments-container">
+                                    <!-- Dynamic appointments go here -->
+                                </div>
+                            </div>
+
+                            <div class="tab-content" id="tab-notes">
+                                <div class="timeline-header">
+                                    <h2>Hospital Discharge Summary & Notes</h2>
+                                    <p>Clinical notes from your care team translated for your reference</p>
+                                </div>
+                                <div class="care-notes-container">
+                                    <div class="info-block">
+                                        <h4><i data-lucide="stethoscope"></i> Hospital Course & Findings</h4>
+                                        <p id="pat-view-summary">Patient was admitted, monitored, and treated successfully. No significant issues remain. Rest at home and follow instructions.</p>
+                                    </div>
+                                    <div class="info-block">
+                                        <h4><i data-lucide="user-cog"></i> Signed Off By</h4>
+                                        <p><strong id="pat-view-physician">Dr. Jane Smith, MD</strong> (NPI: <span id="pat-view-npi">1982730192</span>)</p>
+                                        <div class="rendered-sig-preview">
+                                            <img id="sig-image-output" alt="Physician Signature" style="display: none;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Script file -->
+    <script src="app.js"></script>
+</body>
+</html>
